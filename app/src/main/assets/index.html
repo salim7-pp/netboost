@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مُسرِّع الشبكة</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#f3f6f8; --surface:#ffffff; --ink:#14212b; --muted:#5b6b78; --line:#dbe3e9;
+  --accent:#0b7a8f; --accent-soft:#e0f1f4; --good:#1f8a4c; --warn:#b5701a; --bad:#c0392b;
+  --display:"Readex Pro","IBM Plex Sans Arabic",sans-serif;
+  --body:"IBM Plex Sans Arabic",sans-serif;
+  --mono:ui-monospace,"Roboto Mono",monospace;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0e161c; --surface:#16222b; --ink:#e6eef3; --muted:#93a5b2; --line:#26353f;
+  --accent:#4cc3d6; --accent-soft:#163a42; --good:#4fc47f; --warn:#e3a54f; --bad:#ef7b6e; color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.7;padding:18px 16px 40px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.3}
+h1{font-size:1.6rem} h2{font-size:1.12rem}
+.sub,.d{color:var(--muted);margin:0}
+.d{font-size:.9rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.btn{font:inherit;font-weight:600;border:none;background:var(--accent);color:var(--bg);padding:11px 18px;border-radius:12px;cursor:pointer}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);padding:6px 12px;font-size:.85rem;font-weight:500}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.m .k{font-size:.78rem;color:var(--muted)}
+.m .v{font-family:var(--mono);font-size:1.5rem;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.m .v small{font-size:.7rem;color:var(--muted)}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.hist{font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
+.status{font-size:.88rem;padding:8px 12px;border-radius:10px;background:var(--accent-soft)}
+.status.ok{color:var(--good)} .status.err{color:var(--bad)}
+.dnsrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.dnsrow:first-child{border-top:none}
+.dnsrow .n{flex:1;min-width:0}
+.dnsrow .n b{display:block}
+.dnsrow .n span{font-size:.8rem;color:var(--muted);font-family:var(--mono);direction:ltr;display:inline-block}
+.ms{font-family:var(--mono);font-size:.9rem;min-width:58px;text-align:center;direction:ltr}
+.ms.best{color:var(--good);font-weight:700}
+.badge{font-size:.7rem;color:var(--good);border:1px solid currentColor;border-radius:999px;padding:0 6px;margin-inline-start:6px}
+.setup{border:1px dashed var(--warn);border-radius:12px;padding:12px;font-size:.88rem;display:flex;flex-direction:column;gap:8px}
+.setup ol{margin:0;padding-inline-start:20px}
+code.cmd{display:block;direction:ltr;text-align:left;font-family:var(--mono);font-size:.78rem;background:var(--bg);padding:8px;border-radius:8px;overflow-x:auto;white-space:nowrap;user-select:all}
+.tabs{display:flex;gap:6px}
+.tabs button{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 16px;border-radius:999px}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.progress{display:flex;align-items:center;gap:12px;font-size:.88rem;color:var(--muted)}
+.progress .bar{flex:1;height:6px}
+.group{display:flex;flex-direction:column;gap:8px}
+.group h3{font-size:.8rem;color:var(--muted);font-weight:500}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.item.done{opacity:.6} .item.done .t{text-decoration:line-through}
+.chk{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;border:2px solid var(--muted);border-radius:6px;margin-top:3px;display:grid;place-content:center}
+.chk:checked{background:var(--accent);border-color:var(--accent)}
+.chk:checked::after{content:"";width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.body{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.t{font-weight:600}
+.path{font-size:.8rem;color:var(--muted)}
+.tag{font-size:.7rem;font-weight:600;padding:0 7px;border-radius:999px;margin-inline-start:6px;border:1px solid currentColor}
+.tag.h{color:var(--good)} .tag.m{color:var(--warn)}
+.item .btn.ghost{align-self:flex-start;margin-top:6px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>مُسرِّع الشبكة</h1>
+    <p class="sub">قِس سرعتك، وطبّق أسرع DNS تلقائيًا، ثم أكمل بقية الإعدادات بضغطة.</p>
+  </header>
+
+  <section class="card">
+    <h2>قياس السرعة</h2>
+    <div class="meters">
+      <div class="m"><div class="k">التنزيل</div><div class="v" id="vd">—</div></div>
+      <div class="m"><div class="k">الرفع</div><div class="v" id="vu">—</div></div>
+      <div class="m"><div class="k">Ping</div><div class="v" id="vp">—</div></div>
+    </div>
+    <div class="bar"><i id="sbar"></i></div>
+    <button class="btn" id="go" type="button">ابدأ القياس</button>
+    <div class="d" id="smsg">يستهلك القياس نحو 20 ميغابايت. قِس قبل التعديلات وبعدها لترى الفرق.</div>
+    <div class="hist" id="hist"></div>
+  </section>
+
+  <section class="card">
+    <h2>DNS تلقائي</h2>
+    <div class="status" id="dstat">جارٍ قراءة الإعداد الحالي…</div>
+    <div id="dlist"></div>
+    <button class="btn" id="auto" type="button">اختبر الخوادم وطبّق الأسرع</button>
+    <button class="btn ghost" id="revert" type="button" style="align-self:flex-start">إرجاع DNS إلى الوضع التلقائي</button>
+    <div class="setup" id="setup" hidden>
+      <b>خطوة لمرة واحدة فقط لتفعيل التطبيق التلقائي</b>
+      <ol>
+        <li>فعّل «خيارات المطوّر» ثم «تصحيح USB» في الهاتف.</li>
+        <li>صِل الهاتف بالكمبيوتر، وثبّت أداة ADB (Platform Tools من Google).</li>
+        <li>نفّذ هذا الأمر في الكمبيوتر:</li>
+      </ol>
+      <code class="cmd" id="cmd">adb shell pm grant com.netboost.app android.permission.WRITE_SECURE_SETTINGS</code>
+      <button class="btn ghost" id="cpcmd" type="button">نسخ الأمر</button>
+      <span>بدون هذه الخطوة يمكنك نسخ اسم الخادم ووضعه يدويًا في: الإعدادات ← الشبكة ← DNS الخاص.</span>
+    </div>
+  </section>
+
+  <section class="group">
+    <h2>بقية الإعدادات</h2>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div class="progress"><span id="pct"></span><div class="bar"><i id="pfill"></i></div></div>
+    <div id="list" class="wrap" style="gap:16px"></div>
+  </section>
+
+  <footer>غيّر إعدادًا واحدًا ثم قِس السرعة، حتى تعرف ما الذي أحدث الفرق. إذا بقيت السرعة ضعيفة بعد كل ذلك، فاتصل بمزوّد الخدمة واطلب فحص الخط.</footer>
+</div>
+
+<script>
+const A=window.Android||null;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function copyText(t,btn){let ok=false;if(A&&A.copy)ok=A.copy(t);else{try{navigator.clipboard.writeText(t);ok=true}catch(e){}}
+  if(btn){const o=btn.textContent;btn.textContent=ok?"تم النسخ":"حدّد النص وانسخه";setTimeout(()=>btn.textContent=o,1800)}}
+
+/* ---------- Speed test (Cloudflare) ---------- */
+const CF="https://speed.cloudflare.com/";
+const fmt=n=>n>=100?n.toFixed(0):n.toFixed(1);
+async function runTest(){
+  const go=$("go");go.disabled=true;$("smsg").textContent="جارٍ قياس Ping…";$("sbar").style.width="0";
+  ["vd","vu","vp"].forEach(i=>$(i).textContent="—");
+  try{
+    let best=1e9;
+    for(let i=0;i<6;i++){const t=performance.now();await fetch(CF+"__down?bytes=0&r="+Math.random(),{cache:"no-store"});best=Math.min(best,performance.now()-t);$("sbar").style.width=(i+1)*2+"%"}
+    const ping=Math.round(best);$("vp").innerHTML=ping+"<small>ms</small>";
+    $("smsg").textContent="جارٍ قياس التنزيل…";
+    const bytes=15e6,t0=performance.now();
+    const r=await fetch(CF+"__down?bytes="+bytes+"&r="+Math.random(),{cache:"no-store"});
+    const rd=r.body.getReader();let got=0,dl=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;const s=(performance.now()-t0)/1000;dl=got*8/s/1e6;
+      $("vd").innerHTML=fmt(dl)+"<small>Mbps</small>";$("sbar").style.width=(12+got/bytes*58)+"%";if(s>12){try{rd.cancel()}catch(e){}break}}
+    $("smsg").textContent="جارٍ قياس الرفع…";
+    let up=0;const chunk=new Uint8Array(2e6);let sent=0;const t1=performance.now();
+    for(let i=0;i<3;i++){await fetch(CF+"__up",{method:"POST",body:chunk});sent+=chunk.length;up=sent*8/((performance.now()-t1)/1000)/1e6;$("vu").innerHTML=fmt(up)+"<small>Mbps</small>";$("sbar").style.width=(70+(i+1)*10)+"%";if(performance.now()-t1>10000)break}
+    const h=store.get("nb-hist",[]);h.unshift({t:Date.now(),dl,up,ping});store.set("nb-hist",h.slice(0,5));
+    $("smsg").textContent="انتهى القياس.";showHist();
+  }catch(e){$("smsg").textContent="تعذّر القياس. تأكد أنك متصل بالإنترنت ثم حاول مرة أخرى.";}
+  go.disabled=false;go.textContent="أعد القياس";
+}
+function showHist(){const h=store.get("nb-hist",[]);if(!h.length){$("hist").innerHTML="";return}
+  $("hist").innerHTML="<b>القياسات الأخيرة</b>"+h.map(x=>{const d=new Date(x.t);return `<span>${d.toLocaleDateString("ar-DZ")} ${d.toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"})} — تنزيل ${fmt(x.dl)} · رفع ${fmt(x.up)} Mbps · Ping ${x.ping}ms</span>`}).join("")}
+$("go").onclick=runTest;showHist();
+
+/* ---------- Auto DNS ---------- */
+const DNS=[
+ {n:"Cloudflare",host:"one.one.one.one",url:"https://cloudflare-dns.com/dns-query?name=example.com&type=A",why:"الأسرع غالبًا"},
+ {n:"Google",host:"dns.google",url:"https://dns.google/resolve?name=example.com&type=A",why:"ثابت وموثوق"},
+ {n:"Quad9",host:"dns.quad9.net",url:"https://dns.quad9.net:5053/dns-query?name=example.com&type=A",why:"يحظر المواقع الضارة"},
+ {n:"AdGuard",host:"dns.adguard-dns.com",url:"https://dns.adguard-dns.com/resolve?name=example.com&type=A",why:"يحجب الإعلانات"}];
+let times={};
+const sdk=A&&A.sdk?A.sdk():0;
+function current(){if(!A||!A.getDns)return null;const [m,h]=A.getDns().split("|");return {mode:m==="null"?"":m,host:h==="null"?"":h}}
+function showStatus(msg,cls){const s=$("dstat");s.className="status "+(cls||"");s.textContent=msg}
+function refreshStatus(){
+  if(!A){showStatus("التطبيق التلقائي يعمل داخل تطبيق أندرويد فقط.");return}
+  if(sdk&&sdk<28){showStatus("DNS الخاص يتطلب أندرويد 9 أو أحدث.","err");$("auto").disabled=true;return}
+  const c=current();
+  if(c&&c.mode==="hostname"&&c.host){const p=DNS.find(d=>d.host===c.host);showStatus("المفعّل الآن: "+(p?p.n+" ("+c.host+")":c.host),"ok")}
+  else if(c&&c.mode==="off")showStatus("DNS الخاص متوقف حاليًا.");
+  else showStatus("DNS الخاص على الوضع التلقائي (خوادم مزوّد الخدمة).");
+}
+function renderDns(){const c=current();const vals=Object.values(times).filter(v=>v>0);const min=vals.length?Math.min(...vals):0;
+  $("dlist").innerHTML=DNS.map((d,i)=>{const t=times[d.host];const active=c&&c.mode==="hostname"&&c.host===d.host;
+   return `<div class="dnsrow"><div class="n"><b>${d.n}${active?'<span class="badge">مفعّل</span>':""}</b><span>${d.host}</span> · <span style="font-family:var(--body)">${d.why}</span></div>
+   <div class="ms${t&&t===min?" best":""}">${t===undefined?"":t<0?"فشل":t+"ms"}</div>
+   <button class="btn ghost" type="button" data-i="${i}">${A?"طبّق":"نسخ"}</button></div>`}).join("")}
+async function probe(d){let best=1e9;for(let i=0;i<3;i++){const t=performance.now();try{await fetch(d.url+"&r="+Math.random(),{cache:"no-store",headers:{accept:"application/dns-json"}})}catch(e){return -1}best=Math.min(best,performance.now()-t)}return Math.round(best)}
+function apply(host){
+  if(!A){copyText(host);return}
+  const ok=A.setDns(host);const c=current();
+  const really=ok&&(host?c.mode==="hostname"&&c.host===host:c.mode!=="hostname");
+  if(really){$("setup").hidden=true;refreshStatus();renderDns();if(host)showStatus("تم التطبيق: "+host+". سيعمل فورًا على Wi-Fi وبيانات الجوال.","ok")}
+  else{$("setup").hidden=false;showStatus("يحتاج التطبيق إلى صلاحية لمرة واحدة. اتبع الخطوات أدناه، أو انسخ الاسم وضعه يدويًا.","err");copyText(host);$("setup").scrollIntoView({behavior:"smooth"})}
+}
+$("dlist").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=DNS[b.dataset.i];if(A)apply(d.host);else copyText(d.host,b)});
+$("auto").onclick=async()=>{const b=$("auto");b.disabled=true;b.textContent="جارٍ الاختبار…";times={};renderDns();
+  for(const d of DNS){times[d.host]=await probe(d);renderDns()}
+  const ok=DNS.filter(d=>times[d.host]>0).sort((a,b)=>times[a.host]-times[b.host]);
+  b.disabled=false;b.textContent="اختبر الخوادم وطبّق الأسرع";
+  if(!ok.length){showStatus("تعذّر الوصول إلى الخوادم. تأكد من اتصالك بالإنترنت.","err");return}
+  apply(ok[0].host);store.set("nb-times",times)};
+$("revert").onclick=()=>apply("");
+$("cpcmd").onclick=e=>copyText($("cmd").textContent,e.target);
+times=store.get("nb-times",{});refreshStatus();renderDns();
+
+/* ---------- Checklist ---------- */
+const S="android.settings.";
+const DATA={
+ android:{label:"الهاتف",groups:[
+  ["تأثير كبير",[
+   ["wifi","انسَ شبكة Wi-Fi وأعد الاتصال بها","يصلح أخطاء التهيئة القديمة ويطلب عنوان IP جديدًا.","Wi-Fi ← اسم الشبكة ← نسيان","h",S+"WIFI_SETTINGS"],
+   ["5g","اتصل بشبكة 5GHz إن توفرت","أسرع وأقل ازدحامًا من 2.4GHz عندما تكون قريبًا من الراوتر.","Wi-Fi","h",S+"WIFI_SETTINGS"],
+   ["panel","افحص الاتصال بسرعة","لوحة الإنترنت تعرض الشبكات المتاحة وقوة الإشارة.","","h",S+"panel.action.INTERNET_CONNECTIVITY"]]],
+  ["تأثير متوسط",[
+   ["saver","أوقف موفّر البيانات","يقيّد التطبيقات في الخلفية ويبطئ التحميل.","الشبكة ← موفّر البيانات","m",S+"DATA_USAGE_SETTINGS"],
+   ["nettype","اختر 4G/5G كنوع الشبكة المفضّل","تأكد أن الهاتف لا يعمل على 3G فقط.","الشبكات المحمولة ← نوع الشبكة المفضّل","m",S+"DATA_ROAMING_SETTINGS"],
+   ["play","أوقف تحديث التطبيقات عبر بيانات الجوال","التحديثات تستهلك السرعة دون أن تلاحظ.","Google Play ← الإعدادات ← تحديث التطبيقات تلقائيًا","m",""],
+   ["reset","إعادة ضبط إعدادات الشبكة","آخر حل للمشاكل المستمرة. يحذف كلمات مرور Wi-Fi المحفوظة.","النظام ← إعادة الضبط ← الشبكة","m",S+"SETTINGS"]]]]},
+ router:{label:"الراوتر",groups:[
+  ["تأثير كبير",[
+   ["place","ضع الراوتر مرتفعًا ووسط البيت","بعيدًا عن الجدران السميكة والميكروويف والمرايا.","","h",""],
+   ["reboot","أعد تشغيل الراوتر","افصله 30 ثانية، وكرّر ذلك أسبوعيًا إن كان قديمًا.","","h",""],
+   ["chan","غيّر قناة Wi-Fi","على 2.4GHz اختر 1 أو 6 أو 11، وعلى 5GHz جرّب 36 أو 149.","Wireless ← Channel","h","web:http://192.168.1.1"]]],
+  ["تأثير متوسط",[
+   ["band","افصل اسم شبكة 5GHz عن 2.4GHz","لتختار الأسرع بنفسك بدل أن يختار الجهاز الأبطأ.","Wireless ← SSID","m","web:http://192.168.1.1"],
+   ["qos","فعّل QoS","يعطي الأولوية للألعاب ومكالمات الفيديو.","QoS","m","web:http://192.168.1.1"],
+   ["pass","غيّر كلمة مرور Wi-Fi","لطرد أي جهاز متطفّل. استخدم WPA2 أو WPA3.","Wireless ← Security","m","web:http://192.168.1.1"],
+   ["fw","حدّث برنامج الراوتر","يحسّن الثبات ويصلح ثغرات أمنية.","System ← Firmware Upgrade","m","web:http://192.168.1.1"]]]]}
+};
+let done=store.get("nb-done",{}),tab=store.get("nb-tab","android");if(!DATA[tab])tab="android";
+function render(){
+  $("tabs").innerHTML=Object.entries(DATA).map(([k,v])=>`<button role="tab" type="button" aria-selected="${k===tab}" data-k="${k}">${v.label}</button>`).join("");
+  let total=0,n=0;
+  $("list").innerHTML=DATA[tab].groups.map(([name,items])=>`<section class="group"><h3>${name}</h3>${items.map(([id,t,d,p,lvl,act])=>{total++;if(done[id])n++;
+    const open=act&&A?`<button class="btn ghost" type="button" data-act="${act}">${act.startsWith("web:")?"افتح صفحة الراوتر":"افتح الإعداد"}</button>`:"";
+    return `<div class="item${done[id]?" done":""}"><input type="checkbox" class="chk" aria-label="${esc(t)}" data-id="${id}"${done[id]?" checked":""}><div class="body"><div class="t">${esc(t)}<span class="tag ${lvl}">${lvl==="h"?"أولوية":"إضافي"}</span></div><p class="d">${esc(d)}</p>${p?`<span class="path">${esc(p)}</span>`:""}${open}</div></div>`}).join("")}</section>`).join("");
+  $("pct").textContent=`أنجزت ${n} من ${total}`;$("pfill").style.width=(total?n/total*100:0)+"%";
+}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.k;store.set("nb-tab",tab);render()};
+$("list").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)done[id]=1;else delete done[id];store.set("nb-done",done);render()});
+$("list").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a.startsWith("web:"))A.web(a.slice(4));else if(!A.settings(a))A.settings(S+"SETTINGS")});
+render();
+</script>
+</body>
+</html>
